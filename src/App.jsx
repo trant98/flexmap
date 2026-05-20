@@ -9,6 +9,8 @@ const mockAddresses = [
 function App() {
   const [images, setImages] = useState([])
   const [addresses, setAddresses] = useState([])
+  const [copiedIndex, setCopiedIndex] = useState(null)
+  const [copiedAll, setCopiedAll] = useState(false)
 
   const handleUpload = (e) => {
     const files = Array.from(e.target.files)
@@ -18,7 +20,7 @@ function App() {
       url: URL.createObjectURL(file),
     }))
 
-    setImages(previews)
+    setImages((prev) => [...prev, ...previews])
   }
 
   const extractAddresses = () => {
@@ -35,12 +37,24 @@ function App() {
     setAddresses(addresses.filter((_, i) => i !== index))
   }
 
-  const copyAddress = async (address) => {
+  const copyAddress = async (address, index) => {
     await navigator.clipboard.writeText(address)
+
+    setCopiedIndex(index)
+
+    setTimeout(() => {
+      setCopiedIndex(null)
+    }, 1200)
   }
 
   const copyAll = async () => {
     await navigator.clipboard.writeText(addresses.join('\n'))
+
+    setCopiedAll(true)
+
+    setTimeout(() => {
+      setCopiedAll(false)
+    }, 1200)
   }
 
   return (
@@ -94,6 +108,13 @@ function App() {
             >
               Extract Addresses
             </button>
+
+            <button
+              onClick={() => setImages([])}
+              className="mt-3 w-full rounded-xl bg-gray-200 py-3 text-sm font-semibold text-gray-800"
+            >
+              Clear Screenshots
+            </button>
           </div>
         )}
 
@@ -106,9 +127,9 @@ function App() {
 
               <button
                 onClick={copyAll}
-                className="rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold text-white"
+                className="rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold text-white active:scale-[0.98]"
               >
-                Copy All
+                {copiedAll ? 'Copied' : 'Copy All'}
               </button>
             </div>
 
@@ -130,15 +151,15 @@ function App() {
 
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <button
-                      onClick={() => copyAddress(address)}
-                      className="rounded-xl bg-gray-900 py-2 text-sm font-semibold text-white"
+                      onClick={() => copyAddress(address, index)}
+                      className="rounded-xl bg-gray-900 py-2 text-sm font-semibold text-white active:scale-[0.98]"
                     >
-                      Copy
+                      {copiedIndex === index ? 'Copied' : 'Copy'}
                     </button>
 
                     <button
                       onClick={() => deleteAddress(index)}
-                      className="rounded-xl bg-red-100 py-2 text-sm font-semibold text-red-700"
+                      className="rounded-xl bg-red-100 py-2 text-sm font-semibold text-red-700 active:scale-[0.98]"
                     >
                       Delete
                     </button>
